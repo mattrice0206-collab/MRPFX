@@ -1,0 +1,56 @@
+# Publish a GitHub release tagged like v0.12.0 and this builds the Windows installer and attaches it.
+# "Run workflow" on the Actions tab makes a test build without a release.
+name: Build installer
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    # pinned: the NDI module needs a Visual Studio that node-gyp can find
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Take the version from the release tag
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: npm version "${TAG#v}" --no-git-tag-version --allow-same-version
+
+      # also downloads the NDI SDK and compiles the NDI module
+      - run: npm ci
+
+      - name: Check the NDI module loads
+        run: node -e "require('@stagetimerio/grandiose')"
+
+      - run: npm run dist
+
+      - name: Attach installer to the release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        # latest.yml is what installed apps read to find updates, so it goes up last
+        run: |
+          gh release upload "$TAG" dist/*.exe dist/*.exe.blockmap --clobber
+          gh release upload "$TAG" dist/latest.yml --clobber
+
+      - name: Keep a copy of the test build
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: MRPFX-installer
+          path: dist/*.exe
