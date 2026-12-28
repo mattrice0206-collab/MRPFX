@@ -1,0 +1,113 @@
+<!doctype html><meta charset="utf-8"><title>MRPFX</title>
+<style>
+*{box-sizing:border-box}
+:root{--line:rgba(255,255,255,.11);--soft:#9aa6ba;--glass:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));--rim:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06)}
+body{margin:0;height:100vh;display:grid;gap:12px;padding:12px;grid:60px minmax(0,1fr)/220px minmax(0,1fr) 290px;color:#eef2f8;font:13px 'Segoe UI',system-ui,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#1d3766,transparent),radial-gradient(700px 500px at 100% 100%,#3a1420,transparent),#090c13;color-scheme:dark}
+header,nav,aside,section{background:var(--glass);box-shadow:var(--rim);border-radius:16px}
+header{grid-column:1/4;display:flex;align-items:center;gap:12px;padding:0 18px}header img{height:46px}header b{font-size:17px}#msg{color:var(--soft)}.ndi{margin-left:auto;color:var(--soft)}
+nav,aside{overflow:auto;padding:14px}main{overflow:auto;display:flex;flex-direction:column;gap:12px}section{padding:14px}
+h3{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--soft)}* + h3{margin-top:18px}
+button,select,input{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+select option{background:#141a26}button{cursor:pointer}button:hover{background:rgba(255,255,255,.14)}:focus-visible{outline:2px solid #6ea8ff;outline-offset:1px}
+nav #lib button{display:block;width:100%;text-align:left;margin-bottom:2px;border-color:transparent;background:none}nav #lib button:hover{background:rgba(255,255,255,.08)}nav button.on{background:#00a830;box-shadow:var(--rim)}
+label{display:flex;justify-content:space-between;align-items:center;padding:6px 2px;cursor:pointer}
+input[type=checkbox]{appearance:none;width:36px;height:20px;padding:0;border-radius:20px;background:radial-gradient(circle at 10px 50%,#fff 7px,transparent 8px),rgba(255,255,255,.18)}
+input[type=checkbox]:checked{background:radial-gradient(circle at 26px 50%,#fff 7px,transparent 8px),#2fb561}
+#test{width:100%;margin-top:8px}
+aside select,aside input{width:100%;margin-bottom:7px}
+summary{cursor:pointer;font-weight:600;margin:18px 0 10px}
+.mon{display:flex;gap:12px}.mon>section{flex:1;min-width:0;padding:10px}
+.scr{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;outline:2px solid #2fb561;background:repeating-conic-gradient(#1b212c 0 25%,#242b38 0 50%) 0 0/22px 22px}.pgm .scr{outline-color:#e53935}
+iframe{width:1920px;height:1080px;border:0;transform-origin:0 0;position:absolute;color-scheme:normal}
+.go{display:flex;gap:10px;justify-content:center}.go button{flex:1;max-width:170px;padding:11px;font-weight:700;font-size:15px}#take{background:#00a830;border-color:#00ff48}#take:hover{background:#00ff48}
+.make{display:grid;grid-template-columns:1fr;gap:8px}.make input,.make select{min-width:0;width:100%}#color{height:36px;padding:3px}
+.tab{display:block;width:100%;text-align:left;margin-bottom:6px}.full{width:100%;margin-bottom:8px}[data-p][hidden]{display:none}
+.clock{display:flex;gap:8px;align-items:center}.clock #time{font-size:40px;font-weight:700;min-width:110px}.clock input{min-width:0;flex:1}
+.swatches{display:flex;gap:14px}.swatches label{flex:1}.swatches input{width:64px;height:32px;padding:2px;margin:0}#autocolor{width:100%;margin-top:4px}
+#saved{margin-top:10px}#saved button{margin:0 6px 6px 0}
+</style>
+<header><img src="/brand/wordmark.png" alt="MRPFX"><span id="msg">Waiting for CourtStats…</span><span class="ndi">NDI: MRPFX and MRPFX 2</span><button id="update">Check for updates</button></header>
+<nav><button class="tab" id="overall">Overall settings</button><button class="tab" id="sbug">Scorebug</button><h3>Graphics</h3><div id="lib"></div><h3>Always on</h3>
+<label>Scorebug<input type="checkbox" id="bug"></label><label>Run and milestone popouts<input type="checkbox" id="tds" checked></label><label>Watermark<input type="checkbox" id="mark" checked></label></nav>
+<main><div class="mon"><section><h3>Preview</h3><div class="scr"><iframe src="/overlay?preview"></iframe></div></section><section class="pgm"><h3>Channel 1</h3><div class="scr"><iframe src="/overlay"></iframe></div></section><section class="pgm"><h3>Channel 2</h3><div class="scr"><iframe src="/overlay?ch=2"></iframe></div></section></div>
+<div class="go"><button data-u="/take" data-ch="1">Take 1</button><button data-u="/show" data-ch="1">Clear 1</button><button data-u="/take" data-ch="2">Take 2</button><button data-u="/show" data-ch="2">Clear 2</button></div>
+<div class="go"><button data-u="/key" data-ch="1">Key 1 in vMix</button><button data-u="/key" data-ch="2">Key 2 in vMix</button><button data-u="/unkey" data-ch="1">Remove keys</button></div><div id="vmsg" style="text-align:center"></div>
+<section><h3>Game clock</h3><div class="clock"><div id="time">8:00</div><button id="run">Start (Space)</button><button data-add="1000">+1s</button><button data-add="-1000">−1s</button><input id="cset" placeholder="Set time, e.g. 4:12"><input id="clen" placeholder="Quarter minutes (8)"></div></section></main>
+<aside><h2 id="ptitle" style="margin:0 0 12px;font-size:16px">Overall settings</h2><select id="match" hidden></select><select id="game" hidden></select><input id="title" hidden><div data-p="overall" hidden><h3>Look</h3><label>Accent<input type="color" id="accent" value="#00ff48"></label><h3>Watermark logo (top right)</h3><input type="file" id="blogo" accept="image/*"><button id="breset">Use MRPFX logo</button><h3>Transition</h3><select id="fx"><option value="white">Fade to white</option><option value="fade">Fade</option><option value="cut">Cut</option></select>
+<h3>Connections</h3><input id="vmix" placeholder="vMix address (blank = this PC)"><input id="companion" placeholder="Companion on another PC? type yes"><button id="save">Save settings</button></div><div data-p="bug" hidden><h3>Team colors</h3><div class="swatches"><label>Left<input type="color" id="colorL" value="#a9d8b0"></label><label>Right<input type="color" id="colorR" value="#d9531f"></label></div><button id="autocolor">Use logo colors</button><h3>Away popout</h3><select id="pt0"><option value="">Hidden</option><option value="player">Player stats</option><option value="run">Current run</option><option value="trend">Scoring trend</option><option value="shoot">Shooting</option><option value="team">Team stats</option><option value="text">Custom text</option></select><select id="pp0"></select><input id="px0" placeholder="Custom popout text"><h3>Home popout</h3><select id="pt1"><option value="">Hidden</option><option value="player">Player stats</option><option value="run">Current run</option><option value="trend">Scoring trend</option><option value="shoot">Shooting</option><option value="team">Team stats</option><option value="text">Custom text</option></select><select id="pp1"></select><input id="px1" placeholder="Custom popout text"><h3>Test animations</h3><button id="test" class="full">Test score animation</button><button class="tobtn full" data-t="1">Away timeout animation</button><button class="tobtn full" data-t="2">Home timeout animation</button></div><div data-p="player shotp" hidden><h3>Team and player</h3><select id="team"></select><select id="player"></select></div><div data-p="shot0 shot1 shotp" hidden><h3>Quarter or half</h3><select id="period"><option value="all">Full game</option><option value="1">1st quarter</option><option value="2">2nd quarter</option><option value="3">3rd quarter</option><option value="4">4th quarter</option><option value="h1">1st half</option><option value="h2">2nd half</option><option value="OT">Overtime</option></select></div><div data-p="lineup" hidden><h3>Team</h3><select id="side"><option value="home">Home team</option><option value="away">Away team</option></select></div><div data-p="watch0" hidden><h3>Player to watch</h3><select id="w0"></select></div><div data-p="coach0" hidden><h3>Coach</h3><input id="cn0" placeholder="Coach name"><input id="ci0" placeholder="Record or title"></div><div data-p="watch1" hidden><h3>Player to watch</h3><select id="w1"></select></div><div data-p="coach1" hidden><h3>Coach</h3><input id="cn1" placeholder="Coach name"><input id="ci1" placeholder="Record or title"></div><div data-p="matchup" hidden><h3>Matchup line</h3><input id="mline" placeholder="Tonight, 7:00 PM"></div><div data-p="preteam" hidden><h3>Season stats</h3><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;align-items:center"><b>Stat</b><b>Away</b><b>Home</b><span>Record</span><input id="s0rec"><input id="s1rec"><span>Win %</span><input id="s0win"><input id="s1win"><span>PPG</span><input id="s0ppg"><input id="s1ppg"><span>RPG</span><input id="s0rpg"><input id="s1rpg"><span>APG</span><input id="s0apg"><input id="s1apg"><span>FG %</span><input id="s0fg"><input id="s1fg"><span>3PT %</span><input id="s0tp"><input id="s1tp"><span>FT %</span><input id="s0ft"><input id="s1ft"></div></div><div data-p="custom" hidden><h3>Create a graphic</h3><div class="make">
+<input id="head" placeholder="Headline"><input id="sub" placeholder="Second line"><select id="layout"><option value="low">Lower third</option><option value="full">Full screen</option><option value="corner">Corner tag</option></select><select id="cteam"></select><input type="color" id="color" value="#e53935" aria-label="Accent color"><button id="make">Preview graphic</button><button id="keep">Save graphic</button></div>
+<div id="saved"></div></div><p id="none" style="color:var(--soft)" hidden>This graphic has no settings.</p></aside>
+<script>
+const $=id=>document.getElementById(id),post=(u,b={})=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const both=b=>{post('/preview',b);post('/show',b)};
+let data,teams=[];
+for(const[g,n]of[['matchup','Pregame matchup'],['preteam','Pregame team stats'],['watch0','Away player to watch'],['watch1','Home player to watch'],['coach0','Away coach'],['coach1','Home coach'],['pre','Starting lineups'],['live','On court slab'],['leaders','Top scorers slab'],['player','Player side card'],['lineup','Box score'],['compare','Team stats'],['shot0','Away 3D shot chart'],['shot1','Home 3D shot chart'],['shotp','Player 3D shot chart'],['end1','Score: end of 1st'],['half','Score: halftime'],['end3','Score: end of 3rd'],['clockq','Score: time and qtr'],['reg','Score: end of regulation'],['final','Score: final'],['finalot','Score: final/OT'],['custom','Custom graphic']]){
+  const b=document.createElement('button');b.textContent=n;b.dataset.g=g;b.onclick=()=>{post('/preview',{g});open(g,b)};$('lib').append(b)}
+function open(g,btn){
+  let any=false;for(const e of document.querySelectorAll('[data-p]')){e.hidden=!e.dataset.p.split(' ').includes(g);any||=!e.hidden}
+  $('none').hidden=any;$('ptitle').textContent=btn.textContent;
+  for(const x of document.querySelectorAll('nav button'))x.classList.toggle('on',x===btn)}
+$('update').onclick=e=>{e.target.blur();post('/update')};
+$('overall').onclick=e=>open('overall',e.target);$('sbug').onclick=e=>{post('/preview',{g:'none'});open('bug',e.target)};
+$('period').onchange=e=>post('/preview',{period:e.target.value});post('/preview',{period:'all'});
+open('overall',$('overall'));
+for(const k of['match','game','team','player'])$(k).onchange=e=>{post('/preview',{[k]:+e.target.value});if(k==='team')players()};
+$('side').onchange=e=>post('/preview',{side:e.target.value});
+for(const k of['bug','tds'])$(k).onchange=e=>both({[k]:e.target.checked});
+$('title').oninput=e=>both({title:e.target.value});$('fx').onchange=e=>both({fx:e.target.value});
+for(const b of document.querySelectorAll('.go button'))b.onclick=async()=>{
+  const r=await post(b.dataset.u,{ch:+b.dataset.ch,...(b.dataset.u==='/show'&&{g:'none'})});$('vmsg').textContent=(await r.json()).error||''};
+for(const b of document.querySelectorAll('.tobtn'))b.onclick=()=>post('/testto',{team:+b.dataset.t});
+$('test').onclick=()=>post('/testtd',{team:+$('team').value});
+const form=()=>({head:$('head').value,sub:$('sub').value,layout:$('layout').value,team:+$('cteam').value,color:$('color').value});
+const useCustom=c=>post('/preview',{g:'custom',custom:c});$('make').onclick=()=>useCustom(form());
+let saved=[];try{saved=JSON.parse(localStorage.saved||'[]')}catch{}
+function list(){$('saved').replaceChildren(...saved.flatMap((c,i)=>{const a=document.createElement('button'),x=document.createElement('button');a.textContent=c.head||'Untitled';a.onclick=()=>useCustom(c);x.textContent='Delete';x.onclick=()=>{saved.splice(i,1);store()};return[a,x,document.createElement('br')]}))}
+function store(){localStorage.saved=JSON.stringify(saved);list()}
+$('keep').onclick=()=>{saved.push(form());store()};list();
+function fill(id,items){const e=$(id),v=e.value;if(document.activeElement===e)return;e.replaceChildren(...items.map(([v,t])=>new Option(t,v)));if(items.some(x=>String(x[0])===v))e.value=v}
+function players(){const t=teams.find(t=>t.id===+$('team').value);if(t)fill('player',t.players.map((p,i)=>[i,'#'+p.number+' '+p.name]))}
+async function refresh(){
+  const r=await(await fetch('/state')).json();data=r.data;
+  for(const k of['bug','tds','mark'])$(k).checked=r.show[k]!==false;
+  $('msg').textContent=r.error||`${data.league}, ${data.week}`;
+  if(!data)return;
+  
+  if(!data)return;
+  teams=data.matchups.flatMap(m=>[m.away,m.home]);
+  fill('match',data.matchups.map((m,i)=>[i,`${m.away.name} at ${m.home.name}`]));
+  fill('team',teams.map(t=>[t.id,t.name]));players();
+  fill('cteam',[[0,'No logo'],...data.standings.map(t=>[t.id,t.name])]);
+}
+$('team').addEventListener('change',()=>post('/preview',{team:+$('team').value,player:+$('player').value}));
+$('save').onclick=async()=>{await post('/config',Object.fromEntries(['vmix','companion'].map(k=>[k,$(k).value])));refresh()};
+// bug colours: blank means follow the team logo; remembered between launches
+let colors={colorL:'',colorR:''};try{Object.assign(colors,JSON.parse(localStorage.bugColors||'{}'))}catch{}
+function useColors(){both(colors);localStorage.bugColors=JSON.stringify(colors);for(const k in colors)if(colors[k])$(k).value=colors[k]}
+for(const k of['colorL','colorR'])$(k).oninput=e=>{colors[k]=e.target.value;useColors()};
+$('autocolor').onclick=()=>{colors={colorL:'',colorR:''};useColors()};useColors();
+// watermark choice is remembered between launches
+$('mark').checked=localStorage.mark!=='off';both({mark:$('mark').checked});
+$('mark').onchange=e=>{localStorage.mark=e.target.checked?'on':'off';both({mark:e.target.checked})};
+const size=()=>document.querySelectorAll('.scr').forEach(s=>s.firstChild.style.transform=`scale(${s.clientWidth/1920})`);
+addEventListener('resize',size);size();
+post('/preview',{team:0});
+refresh().then(()=>post('/preview',{team:+$('team').value}));setInterval(refresh,2000);
+const clk=b=>post('/clock',b);$('run').onclick=e=>{clk({});e.target.blur()};
+for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>clk({add:+b.dataset.add});
+$('cset').onchange=e=>{const a=e.target.value.split(':').map(Number),n=a.length>1?a[0]*60+a[1]:a[0];if(n>=0)clk({set:n*1000});e.target.value=''};
+$('clen').onchange=e=>clk({length:+e.target.value});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)clk({})}});
+setInterval(async()=>{const r=await(await fetch('/state')).json();$('time').textContent=r.time;$('run').textContent=(r.running?'Stop':'Start')+' (Space)'},200);
+
+let cfg={};try{cfg=JSON.parse(localStorage.look||'{}')}catch{}
+const K=['rec','win','ppg','rpg','apg','fg','tp','ft'];
+const put=()=>{const v=i=>$(i).value;Object.assign(cfg,{pop:[0,1].map(i=>v('pt'+i)?{type:v('pt'+i),player:+v('pp'+i),text:v('px'+i)}:null),watch:[0,1].map(i=>+v('w'+i)),coach:[0,1].map(i=>({name:v('cn'+i),info:v('ci'+i)})),sub:v('mline'),season:[0,1].map(i=>Object.fromEntries(K.map(k=>[k,v('s'+i+k)]))),accent:v('accent')});both(cfg);localStorage.look=JSON.stringify(cfg)};
+for(const i of[0,1]){$('cn'+i).value=cfg.coach?.[i]?.name||'';$('ci'+i).value=cfg.coach?.[i]?.info||''}
+$('mline').value=cfg.sub||'';for(const i of[0,1])for(const k of K){$('s'+i+k).value=cfg.season?.[i]?.[k]||'';$('s'+i+k).addEventListener('change',put)}$('accent').value=cfg.accent||'#00ff48';
+cfg.pop=[null,null];both(cfg);
+for(const id of['pt0','pt1','pp0','pp1','px0','px1','w0','w1','cn0','cn1','ci0','ci1','mline','accent'])$(id).addEventListener('change',put);
+$('blogo').onchange=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,200/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cfg.blogo=c.toDataURL();put()};im.src=URL.createObjectURL($('blogo').files[0])};
+$('breset').onclick=()=>{cfg.blogo='';put()};
+setInterval(()=>{if(!data)return;const m=data.matchups[0];[m.away,m.home].forEach((t,i)=>{for(const id of['pp','w'])fill(id+i,t.players.map((p,j)=>[j,'#'+p.number+' '+p.name]))})},1000);
+</script>

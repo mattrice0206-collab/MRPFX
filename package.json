@@ -1,0 +1,52 @@
+{
+  "name": "mrpfx",
+  "productName": "MRPFX",
+  "version": "0.11.0",
+  "description": "Basketball broadcast graphics with NDI output",
+  "author": "MRPFX",
+  "main": "main.js",
+  "dependencies": {
+    "@stagetimerio/grandiose": "0.2.1",
+    "electron-updater": "6.8.11"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.mrpfx.app",
+    "productName": "MRPFX",
+    "asar": false,
+    "npmRebuild": false,
+    "files": [
+      "main.js",
+      "server.js",
+      "updater.js",
+      "control.html",
+      "overlay.html",
+      "brand/**/*",
+      "!node_modules/@stagetimerio/grandiose/{build,ndi,src}/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "brand/icon.png"
+    },
+    "nsis": {
+      "artifactName": "MRPFX-Setup-${version}.${ext}"
+    },
+    "publish": {
+      "provider": "github"
+    }
+  }
+}
